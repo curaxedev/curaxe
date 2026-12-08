@@ -85,7 +85,7 @@ jobs:
             ROOT="$(cd "${PATH_API}/.." && pwd)"
           fi
           cd "${ROOT}"
-          git remote set-url origin https://github.com/curaxedev/curaxe.git
+          git remote set-url origin https://github.com/BackSoftwareJR/bk-curaxe.git
           git fetch --prune origin
           git checkout main
           git pull --ff-only origin main

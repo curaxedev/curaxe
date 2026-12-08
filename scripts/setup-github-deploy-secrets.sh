@@ -7,7 +7,7 @@
 #   export DEPLOY_SSH_KEY_FILE=$HOME/.ssh/curaxe_deploy
 #   bash scripts/setup-github-deploy-secrets.sh
 set -euo pipefail
-REPO="${REPO:-curaxedev/curaxe}"
+REPO="${REPO:-BackSoftwareJR/bk-curaxe}"
 KEY_FILE="${DEPLOY_SSH_KEY_FILE:-$HOME/.ssh/curaxe_deploy}"
 
 : "${DEPLOY_SSH_HOST:?}"
