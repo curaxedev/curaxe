@@ -161,7 +161,9 @@ class DefensiveSecurityHardeningTest extends TestCase
             'status' => 'active',
             'assistance_type' => 'anziani',
             'beneficiary' => 'self_sufficient_elderly',
+            'employment_type' => 'hourly',
             'comune' => 'Milano',
+            'days' => ['Lun'],
         ]);
 
         Sanctum::actingAs($other);
