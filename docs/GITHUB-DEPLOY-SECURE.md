@@ -13,10 +13,12 @@
 
 ```text
 push/merge su main (BackSoftwareJR/bk-curaxe)
-  → CI (test + build)
-  → Actions SSH → Hostinger (git pull / rsync + migrate)
-  → (opzionale) mirror push su curaxedev/curaxe
+  → mirror push su curaxedev/curaxe (obbligatorio: l’API sul server tira da lì)
+  → Actions su bk-curaxe (secret + CI)
+  → SSH Hostinger: Web = build+rsync da Actions; API = git pull dal mirror pubblico + migrate
 ```
+
+Nota: `bk-curaxe` è **privato**, quindi il server non può clonarlo in HTTPS senza deploy key. Per questo il `git pull` API usa il mirror pubblico `curaxedev/curaxe`. Secrets e workflow partono comunque da **bk**.
 
 Kill switch: cancella secret `DEPLOY_SSH_KEY` su bk-curaxe o togli la pubkey da Hostinger SSH Keys.
 
