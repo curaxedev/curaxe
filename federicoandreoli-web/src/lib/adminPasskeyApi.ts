@@ -40,7 +40,9 @@ function base64UrlToBuffer(value: unknown, label: string): ArrayBuffer {
   if (value instanceof ArrayBuffer) return value
   if (ArrayBuffer.isView(value)) {
     const view = value as ArrayBufferView
-    return view.buffer.slice(view.byteOffset, view.byteOffset + view.byteLength)
+    const sliced = view.buffer.slice(view.byteOffset, view.byteOffset + view.byteLength)
+    // TS lib DOM tipizza slice come ArrayBuffer | SharedArrayBuffer; WebAuthn vuole ArrayBuffer.
+    return sliced as ArrayBuffer
   }
   if (typeof value !== 'string' || value.trim() === '') {
     throw new AuthError(
@@ -126,7 +128,7 @@ export function parseCreationOptions(
     if (!c || c.id == null) continue
     try {
       excludeCredentials.push({
-        type: (c.type as PublicKeyCredentialKind) || 'public-key',
+        type: (c.type as PublicKeyCredentialType) || 'public-key',
         id: base64UrlToBuffer(c.id, `excludeCredentials[${i}].id`),
         transports: c.transports as AuthenticatorTransport[] | undefined,
       })
@@ -173,7 +175,7 @@ export function parseRequestOptions(
     if (!c || c.id == null) continue
     try {
       allowCredentials.push({
-        type: (c.type as PublicKeyCredentialKind) || 'public-key',
+        type: (c.type as PublicKeyCredentialType) || 'public-key',
         id: base64UrlToBuffer(c.id, `allowCredentials[${i}].id`),
         transports: c.transports as AuthenticatorTransport[] | undefined,
       })

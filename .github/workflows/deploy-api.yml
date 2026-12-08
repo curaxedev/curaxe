@@ -1,6 +1,6 @@
-# Deploy API (Laravel) su Hostinger via SSH
-# Secrets: DEPLOY_SSH_HOST, DEPLOY_SSH_USER, DEPLOY_SSH_KEY, DEPLOY_API_PATH
-# Opzionale: environment "production" con required reviewers.
+# Deploy API (Laravel) su Hostinger via SSH.
+# Secrets: DEPLOY_SSH_HOST, DEPLOY_SSH_USER, DEPLOY_SSH_PORT, DEPLOY_SSH_KEY, DEPLOY_API_PATH
+# Environment: production (required reviewers)
 
 name: Deploy API
 
@@ -27,7 +27,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.3'
+          php-version: '8.4'
           extensions: mbstring, pdo_sqlite, sqlite3
           coverage: none
       - run: composer install --no-interaction --prefer-dist
@@ -43,7 +43,7 @@ jobs:
     name: Deploy via SSH
     needs: test
     runs-on: ubuntu-latest
-    # environment: production   # decommenta dopo aver creato Environment su GitHub
+    environment: production
     if: github.ref == 'refs/heads/main'
     steps:
       - uses: actions/checkout@v4
@@ -52,10 +52,11 @@ jobs:
         env:
           HOST: ${{ secrets.DEPLOY_SSH_HOST }}
           USER: ${{ secrets.DEPLOY_SSH_USER }}
+          PORT: ${{ secrets.DEPLOY_SSH_PORT }}
           KEY: ${{ secrets.DEPLOY_SSH_KEY }}
           PATH_API: ${{ secrets.DEPLOY_API_PATH }}
         run: |
-          if [ -z "$HOST" ] || [ -z "$USER" ] || [ -z "$KEY" ] || [ -z "$PATH_API" ]; then
+          if [ -z "$HOST" ] || [ -z "$USER" ] || [ -z "$PORT" ] || [ -z "$KEY" ] || [ -z "$PATH_API" ]; then
             echo "Secrets DEPLOY_SSH_* / DEPLOY_API_PATH non configurati. Vedi docs/GITHUB-DEPLOY-SECURE.md"
             exit 1
           fi
@@ -69,16 +70,28 @@ jobs:
         env:
           HOST: ${{ secrets.DEPLOY_SSH_HOST }}
           USER: ${{ secrets.DEPLOY_SSH_USER }}
+          PORT: ${{ secrets.DEPLOY_SSH_PORT }}
           PATH_API: ${{ secrets.DEPLOY_API_PATH }}
         run: |
           set -euo pipefail
-          ssh-keyscan -H "$HOST" >> ~/.ssh/known_hosts 2>/dev/null || true
-          ssh -o StrictHostKeyChecking=accept-new "${USER}@${HOST}" bash -s <<EOF
+          ssh-keyscan -p "$PORT" -H "$HOST" >> ~/.ssh/known_hosts 2>/dev/null || true
+          ssh -p "$PORT" -o StrictHostKeyChecking=accept-new "${USER}@${HOST}" \
+            env PATH_API="$PATH_API" bash -s <<'EOF'
           set -euo pipefail
           cd "${PATH_API}"
+          # Monorepo root (git vive in ~/curaxe, non dentro federicoandreoli-api)
+          ROOT="$(git rev-parse --show-toplevel 2>/dev/null || true)"
+          if [ -z "${ROOT}" ]; then
+            ROOT="$(cd "${PATH_API}/.." && pwd)"
+          fi
+          cd "${ROOT}"
+          git remote set-url origin https://github.com/curaxedev/curaxe.git
           git fetch --prune origin
           git checkout main
           git pull --ff-only origin main
+          cd "${PATH_API}"
+          # Non toccare .env / storage contents
+          test -f .env || { echo "ERRORE: manca .env in ${PATH_API} — abort"; exit 1; }
           composer install --no-dev --optimize-autoloader --no-interaction
           php artisan migrate --force
           php artisan storage:link || true
@@ -86,5 +99,5 @@ jobs:
           php artisan route:cache
           php artisan view:cache
           php artisan queue:restart || true
-          echo "API deploy OK \$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          echo "API deploy OK $(date -u +%Y-%m-%dT%H:%M:%SZ) HEAD=$(git -C "${ROOT}" rev-parse --short HEAD)"
           EOF

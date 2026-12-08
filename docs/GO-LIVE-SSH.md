@@ -6,11 +6,12 @@ Pubblicazione su Hostinger Cloud Professional:
 |------|------|
 | SPA | `https://curaxe.it` (+ `www`) |
 | API Laravel | `https://api.curaxe.it` |
-| Codice | monorepo primario **[BackSoftwareJR/bk-curaxe](https://github.com/BackSoftwareJR/bk-curaxe)** (private, accesso completo) |
-| Mirror | [curaxedev/curaxe](https://github.com/curaxedev/curaxe) (push quando hai WRITE) |
+| Codice | monorepo primario **[curaxedev/curaxe](https://github.com/curaxedev/curaxe)** |
+| Mirror | [BackSoftwareJR/bk-curaxe](https://github.com/BackSoftwareJR/bk-curaxe) (opzionale) |
 
-Flusso: **pannello Hostinger (DNS/DB/SSL) → SSH clone → `.env` → migrate → build web → cron/coda → verifiche**.  
-Secrets (Stripe, Resend, DB) **solo sul server**, mai su GitHub.
+Flusso quotidiano: **push su `main` → GitHub Actions → SSH deploy** (vedi [GITHUB-DEPLOY-SECURE.md](GITHUB-DEPLOY-SECURE.md)).  
+Questa guida resta per il **bootstrap one-time** Hostinger (DNS/DB/SSL/clone/`.env`).  
+Secrets app (Stripe, Resend, DB) **solo sul server**, mai su GitHub.
 
 > Hostinger SSH spesso usa porta **`65002`** (non 22). Controlla: hPanel → Advanced → SSH Access.
 
@@ -55,8 +56,8 @@ Per clonare un repo **privato** sul server serve una delle due:
 1. Sul server (dopo il primo login SSH):  
    `ssh-keygen -t ed25519 -C "curaxe-server-clone" -f ~/.ssh/curaxe_github -N ""`
 2. `cat ~/.ssh/curaxe_github.pub` → copia
-3. GitHub → repo **BackSoftwareJR/bk-curaxe** → Settings → Deploy keys → Add → read-only  
-   (su `curaxedev/curaxe` non basta WRITE: senza Admin non vedi Deploy keys)
+3. GitHub → repo **curaxedev/curaxe** → Settings → Deploy keys → Add → read-only  
+   (serve permesso Admin sull’org/repo per gestire Deploy keys)
 4. Configura SSH GitHub sul server:
 
 ```bash
