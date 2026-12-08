@@ -6,6 +6,7 @@ use App\Models\AdminRecoveryCode;
 use App\Models\AdminSecuritySetting;
 use App\Models\User;
 use App\Models\WebauthnCredential;
+use App\Services\Auth\AdminEnrollOtpService;
 use App\Services\Auth\AdminRecoveryService;
 use Database\Seeders\DemoUsersSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;

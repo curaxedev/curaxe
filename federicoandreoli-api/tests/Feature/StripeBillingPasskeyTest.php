@@ -32,7 +32,7 @@ class StripeBillingPasskeyTest extends TestCase
             'audience' => 'professional',
         ])
             ->assertCreated()
-            ->assertJsonPath('mode', 'mock')
+            ->assertJsonPath('mode', 'redirect')
             ->json();
 
         $this->postJson('/api/v1/billing/checkout-sessions/'.$session['sessionId'].'/complete')

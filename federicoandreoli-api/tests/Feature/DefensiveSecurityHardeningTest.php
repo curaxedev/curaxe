@@ -109,7 +109,8 @@ class DefensiveSecurityHardeningTest extends TestCase
         $show->assertOk();
         $this->assertStringContainsString('application/json', (string) $show->headers->get('Content-Type'));
         $blob = $show->getContent();
-        $this->assertStringContainsString('<script>alert(1)</script>', $blob);
+        // JSON escapes "</" as "<\/" — assert decoded bio, not raw HTML embed.
+        $this->assertSame('<script>alert(1)</script>', $show->json('bio'));
         $this->assertStringNotContainsString('<html', strtolower($blob));
     }
 
@@ -159,6 +160,7 @@ class DefensiveSecurityHardeningTest extends TestCase
             'title' => 'Assistenza',
             'status' => 'active',
             'assistance_type' => 'anziani',
+            'beneficiary' => 'self_sufficient_elderly',
             'comune' => 'Milano',
         ]);
 
@@ -271,13 +273,13 @@ class DefensiveSecurityHardeningTest extends TestCase
     public function test_otp_request_does_not_enumerate_password_accounts(): void
     {
         User::factory()->create([
-            'email' => 'info@auracare.it',
+            'email' => 'otp.enumeration@example.com',
             'role' => UserRole::Agency,
             'password' => 'DemoPass123!',
         ]);
 
         $this->postJson('/api/v1/auth/email-otp/request', [
-            'email' => 'info@auracare.it',
+            'email' => 'otp.enumeration@example.com',
         ])->assertStatus(202);
 
         $this->postJson('/api/v1/auth/email-otp/request', [

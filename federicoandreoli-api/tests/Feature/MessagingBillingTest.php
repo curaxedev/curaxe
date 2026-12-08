@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Mail\Messaging\NewMessageMail;
 use App\Models\User;
+use App\Support\MessageTemplates;
 use Database\Seeders\DemoUsersSeeder;
 use Database\Seeders\DirectoryDemoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -29,10 +30,11 @@ class MessagingBillingTest extends TestCase
         $pro = User::query()->where('email', 'maria.rossi@email.it')->firstOrFail();
         Sanctum::actingAs($family);
 
+        $initial = MessageTemplates::FAMILY[0];
         $thread = $this->postJson('/api/v1/messaging/threads/direct-contact', [
             'professionalId' => (string) $pro->id,
             'professionalName' => 'Maria Rossi',
-            'initialMessage' => 'Buongiorno, cerca assistenza?',
+            'initialMessage' => $initial,
         ])
             ->assertCreated()
             ->json();
@@ -42,7 +44,7 @@ class MessagingBillingTest extends TestCase
         $this->getJson('/api/v1/messaging/threads')->assertOk()->assertJsonCount(1);
         $this->getJson('/api/v1/messaging/threads/'.$thread['id'].'/messages')
             ->assertOk()
-            ->assertJsonPath('0.body', 'Buongiorno, cerca assistenza?');
+            ->assertJsonPath('0.body', $initial);
 
         Sanctum::actingAs($pro);
         $this->getJson('/api/v1/notifications')

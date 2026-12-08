@@ -71,7 +71,7 @@ class PlatformFeatureGateTest extends TestCase
         $this->postJson('/api/v1/messaging/threads/direct-contact', [
             'professionalId' => (string) $pro->id,
             'professionalName' => $pro->name,
-            'initialMessage' => 'Buongiorno, cerca assistenza?',
+            'initialMessage' => \App\Support\MessageTemplates::FAMILY[0],
         ])
             ->assertStatus(503)
             ->assertJsonPath('error_code', 'feature_disabled');
